@@ -1,130 +1,97 @@
-# Tufail Anjum — Portfolio
+# Tufail Anjum — Full Stack Developer Portfolio
 
-A professional React + Bootstrap portfolio built around one central profile data file so it can be updated over time without rewriting the whole website.
+> A modern, responsive, and animated developer portfolio built to showcase my journey, skills, projects, and future direction in Full Stack Development and Artificial Intelligence.
 
-## Stack
+![Portfolio](https://img.shields.io/badge/Portfolio-React-61DAFB?style=for-the-badge&logo=react&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-Fast-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 
-- React 19
-- Vite
-- Bootstrap 5.3
+---
+
+## 👋 About Me
+
+I'm **Tufail Anjum**, a Software Engineering student at the **University of Engineering and Technology, Mardan** with a strong interest in building real-world software applications.
+
+My current focus is on developing a strong foundation in:
+
+- Frontend Development
+- JavaScript & React
+- Full Stack Web Development
+- REST APIs
+- Databases
+- Backend Development
+- Python & FastAPI
+- Artificial Intelligence
+- LLM Applications and RAG Systems
+
+I believe the best way to become a strong developer is not simply to learn technologies, but to **understand how they work and build real projects with them.**
+
+My goal is to continuously improve my engineering skills, build meaningful software, and eventually work as a **Full Stack Developer with strong AI integration capabilities**.
+
+---
+
+## 🚀 About This Portfolio
+
+This portfolio is more than a personal website.
+
+It is a continuously evolving representation of my development journey.
+
+The project is designed to:
+
+- Present my technical skills
+- Showcase my projects
+- Document my learning journey
+- Provide an easy way to contact me
+- Demonstrate modern frontend development
+- Serve as the foundation for future full-stack and AI projects
+
+As I gain experience and complete new projects, this portfolio will continue to evolve.
+
+---
+
+## 🛠️ Technology Stack
+
+### Frontend
+
+- HTML5
+- CSS3
+- JavaScript (ES6+)
+- React
+- Bootstrap
 - Bootstrap Icons
-- Custom CSS
-- Responsive design
-- Scroll reveal animations
-- Typing animation
-- Accessible contact links
-- Vite production build
 
-React and Bootstrap are used as the foundation; the custom CSS provides the visual identity, animation and layout polish.
+### Development Tools
 
-## Run locally
-
-From this folder:
-
-```bash
-npm install
-npm run dev
-```
-
-Then open the local URL Vite prints, normally:
-
-```text
-http://localhost:5173/
-```
-
-## Production build
-
-```bash
-npm run build
-npm run preview
-```
-
-The production output is created in:
-
-```text
-dist/
-```
-
-## Where to update your information
-
-Almost all personal portfolio data is centralized here:
-
-```text
-src/data.js
-```
-
-Update:
-
-- name
-- email
-- phone / WhatsApp
+- Vite
+- Git
 - GitHub
-- Facebook
-- university
-- skills
-- roles
-- projects
-- journey
-- services
+- Visual Studio Code
+- npm
 
-This means you can keep the design and update your information as your career grows.
+### Future Backend & AI Direction
 
-## Contact form
+I am currently progressing toward:
 
-The contact form intentionally opens the visitor's email application with a pre-filled message using `mailto:`. It does not require a backend.
-
-For a production contact system later, connect the form to a backend API or an email service.
-
-## Deployment
-
-### Vercel
-
-1. Push this folder to GitHub.
-2. Import the repository into Vercel.
-3. Framework preset: Vite.
-4. Build command: `npm run build`.
-5. Output directory: `dist`.
-6. Deploy.
-
-### Netlify
-
-1. Push the project to GitHub.
-2. Import the repository into Netlify.
-3. Build command: `npm run build`.
-4. Publish directory: `dist`.
-5. Deploy.
-
-### GitHub Pages
-
-Because this is a Vite SPA, configure the correct base path if deploying to a repository subpath. For the easiest professional URL, Vercel or Netlify is recommended.
-
-## Before publishing
-
-- Replace project roadmap cards with real GitHub/live-demo links as projects are completed.
-- Add a professional photo if desired.
-- Add LinkedIn when you have your profile URL.
-- Add a real resume PDF when ready.
-- Never list a technology as an expert skill unless you can explain and use it.
-
-
-## Add your profile photo
-
-1. Choose a professional portrait.
-2. Rename it exactly:
-   `profile.jpg`
-3. Put it inside:
-   `public/profile.jpg`
-4. Restart the dev server if necessary.
-
-The same image automatically appears in:
-- the animated hero profile circle
-- the About profile card
-
-Recommended photo:
-- clear face
-- good lighting
-- simple background
-- portrait orientation
-- JPG or PNG
-
-If you prefer PNG, change `image: "/profile.jpg"` in `src/data.js` to `image: "/profile.png"` and place that file in `public/`.
+```text
+React
+   ↓
+JavaScript / TypeScript
+   ↓
+Node.js / Express
+   ↓
+REST APIs
+   ↓
+PostgreSQL + MongoDB
+   ↓
+Python
+   ↓
+FastAPI
+   ↓
+AI Applications
+   ↓
+LLMs
+   ↓
+RAG
+   ↓
+AI-powered Full Stack Applications
