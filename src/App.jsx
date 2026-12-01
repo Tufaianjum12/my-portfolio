@@ -1,594 +1,449 @@
-import { useEffect, useMemo, useState } from "react";
-import { profile, roles, skillGroups, projects, journey, services } from "./data";
+import { useState } from "react";
+import { education, profile, project, stackGroups } from "./data";
 
-function useTyping(words) {
-  const [wordIndex, setWordIndex] = useState(0);
-  const [text, setText] = useState("");
-  const [deleting, setDeleting] = useState(false);
+const Icon = ({ name, className = "" }) => (
+  <i className={`bi ${name} ${className}`} aria-hidden="true" />
+);
 
-  useEffect(() => {
-    const current = words[wordIndex];
-    const speed = deleting ? 45 : 90;
-
-    const timer = setTimeout(() => {
-      if (!deleting) {
-        const next = current.slice(0, text.length + 1);
-        setText(next);
-        if (next === current) setDeleting(true);
-      } else {
-        const next = current.slice(0, Math.max(0, text.length - 1));
-        setText(next);
-        if (!next) {
-          setDeleting(false);
-          setWordIndex((index) => (index + 1) % words.length);
-        }
-      }
-    }, text === current && !deleting ? 1300 : speed);
-
-    return () => clearTimeout(timer);
-  }, [deleting, text, wordIndex, words]);
-
-  return text;
-}
-
-function Reveal({ children, className = "", delay = 0 }) {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12 }
-    );
-
-    const element = document.getElementById(`reveal-${delay}-${Math.random().toString(36).slice(2)}`);
-    // Fallback: observe the wrapper created below.
-    return () => observer.disconnect();
-  }, [delay]);
-
-  return (
-    <div
-      className={`reveal ${visible ? "is-visible" : ""} ${className}`}
-      style={{ "--reveal-delay": `${delay}ms` }}
-      ref={(node) => {
-        if (!node) return;
-        const observer = new IntersectionObserver(
-          ([entry]) => {
-            if (entry.isIntersecting) {
-              setVisible(true);
-              observer.disconnect();
-            }
-          },
-          { threshold: 0.1 }
-        );
-        observer.observe(node);
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function SectionHeading({ eyebrow, title, text, align = "left" }) {
-  return (
-    <div className={`section-heading ${align === "center" ? "text-center mx-auto" : ""}`}>
-      <span className="eyebrow">{eyebrow}</span>
-      <h2>{title}</h2>
-      {text && <p>{text}</p>}
-    </div>
-  );
-}
-
-function SocialLinks() {
-  return (
-    <div className="social-links">
-      <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub">
-        <i className="bi bi-github" />
-      </a>
-      <a href={profile.facebook} target="_blank" rel="noreferrer" aria-label="Facebook">
-        <i className="bi bi-facebook" />
-      </a>
-      <a href={profile.whatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp">
-        <i className="bi bi-whatsapp" />
-      </a>
-      <a href={`mailto:${profile.email}`} aria-label="Email">
-        <i className="bi bi-envelope" />
-      </a>
-    </div>
-  );
-}
-
-function App() {
+function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [active, setActive] = useState("home");
-  const [showTop, setShowTop] = useState(false);
-  const [formStatus, setFormStatus] = useState("");
-  const typedRole = useTyping(roles);
 
-  const navItems = useMemo(
-    () => [
-      ["home", "Home"],
-      ["about", "About"],
-      ["skills", "Skills"],
-      ["projects", "Projects"],
-      ["journey", "Journey"],
-      ["contact", "Contact"]
-    ],
-    []
-  );
-
-  useEffect(() => {
-    const sections = navItems.map(([id]) => document.getElementById(id)).filter(Boolean);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-        if (visible) setActive(visible.target.id);
-      },
-      { rootMargin: "-25% 0px -55% 0px", threshold: [0.05, 0.2, 0.5] }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-
-    const onScroll = () => setShowTop(window.scrollY > 600);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, [navItems]);
-
-  const scrollTo = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    setMenuOpen(false);
-  };
-
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const name = form.get("name");
-    const subject = encodeURIComponent(`Portfolio contact from ${name}`);
-    const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${form.get("email")}\n\n${form.get("message")}`
-    );
-    setFormStatus("Opening your email app…");
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
-  };
+  const links = [
+    ["about", "About"],
+    ["stack", "Tech Stack"],
+    ["project", "Project"],
+    ["education", "Education"],
+    ["contact", "Contact"],
+  ];
 
   return (
-    <div className="site-shell">
-      <div className="noise" />
-      <div className="ambient ambient-one" />
-      <div className="ambient ambient-two" />
-      <div className="grid-bg" />
+    <header className="site-header">
+      <nav className="nav-container container" aria-label="Main navigation">
+        <a className="brand" href="#home" onClick={() => setMenuOpen(false)}>
+          <span className="brand-mark">TA</span>
+          <span>Tufail<span className="brand-dot">.</span></span>
+        </a>
 
-      <header className="navbar-wrap">
-        <nav className="container navbar navbar-expand-lg">
-          <button className="brand" onClick={() => scrollTo("home")} aria-label="Go to home">
-            <span className="brand-mark">TA</span>
-            <span>
-              <strong>Tufail</strong>
-              <small>Anjum</small>
-            </span>
-          </button>
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <Icon name={menuOpen ? "bi-x-lg" : "bi-list"} />
+        </button>
 
-          <button
-            className={`mobile-toggle ${menuOpen ? "open" : ""}`}
-            onClick={() => setMenuOpen((value) => !value)}
-            aria-label="Toggle navigation"
-          >
-            <i className={`bi ${menuOpen ? "bi-x-lg" : "bi-list"}`} />
-          </button>
+        <div className={`nav-links ${menuOpen ? "nav-open" : ""}`}>
+          {links.map(([id, label]) => (
+            <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>
+              {label}
+            </a>
+          ))}
+          <a className="nav-contact" href={`mailto:${profile.email}`} onClick={() => setMenuOpen(false)}>
+            Let's talk <Icon name="bi-arrow-up-right" />
+          </a>
+        </div>
+      </nav>
+    </header>
+  );
+}
 
-          <div className={`nav-panel ${menuOpen ? "show" : ""}`}>
-            <div className="nav-links">
-              {navItems.map(([id, label]) => (
-                <button
-                  key={id}
-                  className={active === id ? "active" : ""}
-                  onClick={() => scrollTo(id)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <a className="btn btn-glow nav-cta" href={`mailto:${profile.email}`}>
-              Let's Talk <i className="bi bi-arrow-up-right" />
+function Hero() {
+  return (
+    <section className="hero section" id="home">
+      <div className="container hero-grid">
+        <div className="hero-content">
+          <div className="availability">
+            <span className="availability-dot" />
+            Software Engineering Student · Developer
+          </div>
+
+          <p className="eyebrow">HELLO, I'M TUFAIL ANJUM</p>
+          <h1>
+            Building useful
+            <span className="accent-text"> digital experiences.</span>
+          </h1>
+          <p className="hero-description">
+            I'm a Full-Stack Developer focused on building modern web
+            applications with React, Python, FastAPI and PostgreSQL.
+            I enjoy turning ideas into practical software.
+          </p>
+
+          <div className="hero-actions">
+            <a className="button button-primary" href="#project">
+              Explore my project <Icon name="bi-arrow-down-right" />
+            </a>
+            <a className="button button-secondary" href={profile.github} target="_blank" rel="noreferrer">
+              <Icon name="bi-github" /> GitHub
             </a>
           </div>
-        </nav>
-      </header>
 
-      <main>
-        <section id="home" className="hero-section section-pad">
-          <div className="container">
-            <div className="row align-items-center g-5">
-              <div className="col-lg-7">
-                <Reveal>
-                  <div className="availability">
-                    <span className="pulse-dot" />
-                    Open to learning, collaboration & future opportunities
-                  </div>
-                </Reveal>
-
-                <Reveal delay={80}>
-                  <p className="hero-kicker">SOFTWARE ENGINEERING • WEB • AI</p>
-                  <h1 className="hero-title">
-                    I build <span>digital products</span> with purpose.
-                  </h1>
-                </Reveal>
-
-                <Reveal delay={150}>
-                  <div className="typing-line">
-                    <span>I'm Tufail Anjum — </span>
-                    <strong>{typedRole}</strong><span className="cursor">|</span>
-                  </div>
-                  <p className="hero-copy">
-                    Software Engineering student focused on modern frontend development,
-                    full-stack applications and a long-term path into practical AI integration.
-                    I learn by building, improving and shipping real projects.
-                  </p>
-                </Reveal>
-
-                <Reveal delay={220}>
-                  <div className="hero-actions">
-                    <button className="btn btn-glow btn-lg" onClick={() => scrollTo("projects")}>
-                      Explore My Work <i className="bi bi-arrow-down-right" />
-                    </button>
-                    <a
-                      className="btn btn-outline-light-soft btn-lg"
-                      href={profile.github}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <i className="bi bi-github" /> GitHub
-                    </a>
-                  </div>
-                  <div className="hero-contact">
-                    <a href={`mailto:${profile.email}`}><i className="bi bi-envelope" /> {profile.email}</a>
-                    <a href={profile.whatsapp} target="_blank" rel="noreferrer">
-                      <i className="bi bi-whatsapp" /> {profile.phoneDisplay}
-                    </a>
-                  </div>
-                </Reveal>
-              </div>
-
-              <div className="col-lg-5">
-                <Reveal delay={160} className="hero-visual-wrap">
-                  <div className="hero-orbit">
-                    <div className="orbit orbit-a" />
-                    <div className="orbit orbit-b" />
-                    <div className="orbit orbit-c" />
-                    <div className="orbit-core">
-                      <div className="hero-photo-frame">
-                        <img
-                          src={profile.image}
-                          alt={`${profile.name} — Full Stack Developer`}
-                          onError={(event) => {
-                            event.currentTarget.style.display = "none";
-                            event.currentTarget.nextElementSibling.style.display = "grid";
-                          }}
-                        />
-                        <div className="hero-photo-fallback">TA</div>
-                      </div>
-                      <span className="core-role">FULL STACK<br />+ AI</span>
-                    </div>
-                    <div className="float-chip chip-react"><i className="bi bi-braces" /> React</div>
-                    <div className="float-chip chip-js"><i className="bi bi-filetype-js" /> JavaScript</div>
-                    <div className="float-chip chip-api"><i className="bi bi-diagram-3" /> API</div>
-                    <div className="float-chip chip-ai"><i className="bi bi-stars" /> AI</div>
-                  </div>
-                </Reveal>
-              </div>
-            </div>
-
-            <Reveal delay={300}>
-              <div className="hero-stats row g-3">
-                <div className="col-6 col-md-3">
-                  <div className="stat-card"><strong>01</strong><span>Developer<br />Portfolio</span></div>
-                </div>
-                <div className="col-6 col-md-3">
-                  <div className="stat-card"><strong>∞</strong><span>Learning &<br />Building</span></div>
-                </div>
-                <div className="col-6 col-md-3">
-                  <div className="stat-card"><strong>5+</strong><span>Core<br />Directions</span></div>
-                </div>
-                <div className="col-6 col-md-3">
-                  <div className="stat-card"><strong>AI</strong><span>Long-Term<br />Focus</span></div>
-                </div>
-              </div>
-            </Reveal>
+          <div className="hero-links">
+            <a href={`mailto:${profile.email}`}>
+              <Icon name="bi-envelope" /> {profile.email}
+            </a>
+            <span><Icon name="bi-geo-alt" /> {profile.location}</span>
           </div>
-        </section>
-
-        <section id="about" className="section-pad section-dark">
-          <div className="container">
-            <SectionHeading
-              eyebrow="01 — ABOUT"
-              title="A developer in progress, building toward something bigger."
-              text="This portfolio is designed to grow with my career. The information is centralized so I can update projects, skills and experience without rebuilding the entire site."
-            />
-
-            <div className="row g-4 align-items-stretch">
-              <div className="col-lg-7">
-                <Reveal>
-                  <div className="glass-card about-card h-100">
-                    <div className="about-badge"><i className="bi bi-code-slash" /> Software Engineering</div>
-                    <h3>From frontend foundations to full-stack + AI.</h3>
-                    <p>
-                      I'm <strong>{profile.name}</strong>, a Software Engineering student at{" "}
-                      <strong>{profile.university}</strong>. My current focus is becoming genuinely
-                      strong at JavaScript, React, Bootstrap and modern frontend development before
-                      moving deeper into backend engineering and databases.
-                    </p>
-                    <p>
-                      My long-term direction is a full-stack engineering path that connects
-                      React-based products with Node.js/Express or Python/FastAPI backends,
-                      PostgreSQL/MongoDB databases and practical AI features such as LLMs, RAG,
-                      embeddings and tool calling.
-                    </p>
-                    <div className="about-points">
-                      <span><i className="bi bi-check2-circle" /> Build before claiming</span>
-                      <span><i className="bi bi-check2-circle" /> Learn deeply</span>
-                      <span><i className="bi bi-check2-circle" /> Ship real projects</span>
-                    </div>
-                  </div>
-                </Reveal>
-              </div>
-
-              <div className="col-lg-5">
-                <Reveal delay={100}>
-                  <div className="glass-card profile-card h-100">
-                    <div className="profile-top">
-                      <div className="profile-photo-small">
-                        <img
-                          src={profile.image}
-                          alt={profile.name}
-                          onError={(event) => {
-                            event.currentTarget.style.display = "none";
-                            event.currentTarget.nextElementSibling.style.display = "grid";
-                          }}
-                        />
-                        <span>TA</span>
-                      </div>
-                      <div>
-                        <h4>{profile.name}</h4>
-                        <span>{profile.headline}</span>
-                      </div>
-                    </div>
-                    <div className="photo-note">
-                      <i className="bi bi-camera" />
-                      <div>
-                        <span>Developer-Profile</span>
-                      </div>
-                    </div>
-                    <div className="profile-list">
-                      <div><i className="bi bi-mortarboard" /><span>{profile.degree}<small>{profile.university}</small></span></div>
-                      <div><i className="bi bi-geo-alt" /><span>Based in<small>{profile.location}</small></span></div>
-                      <div><i className="bi bi-envelope" /><span>Email<small>{profile.email}</small></span></div>
-                      <div><i className="bi bi-whatsapp" /><span>WhatsApp<small>{profile.phoneDisplay}</small></span></div>
-                    </div>
-                    <SocialLinks />
-                  </div>
-                </Reveal>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="skills" className="section-pad">
-          <div className="container">
-            <SectionHeading
-              eyebrow="02 — SKILLS"
-              title="A stack I can keep growing for years."
-              text="I intentionally separate current foundations from the technologies I am moving toward. The goal is real competence, not a long list of buzzwords."
-            />
-            <div className="row g-4">
-              {skillGroups.map((group, index) => (
-                <div className="col-md-6 col-xl-4" key={group.title}>
-                  <Reveal delay={index * 60}>
-                    <div className="glass-card skill-card h-100">
-                      <div className="icon-box"><i className={`bi ${group.icon}`} /></div>
-                      <h3>{group.title}</h3>
-                      <p>{group.description}</p>
-                      <div className="skill-tags">
-                        {group.skills.map((skill) => <span key={skill}>{skill}</span>)}
-                      </div>
-                    </div>
-                  </Reveal>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section-pad section-dark services-section">
-          <div className="container">
-            <SectionHeading
-              eyebrow="03 — WHAT I BUILD"
-              title="Practical software, not just tutorials."
-              text="My portfolio is being shaped around projects that demonstrate how frontend, backend, databases and AI can work together."
-            />
-            <div className="row g-4">
-              {services.map((service, index) => (
-                <div className="col-md-4" key={service.title}>
-                  <Reveal delay={index * 80}>
-                    <div className="service-card h-100">
-                      <div className="service-number">0{index + 1}</div>
-                      <i className={`bi ${service.icon}`} />
-                      <h3>{service.title}</h3>
-                      <p>{service.text}</p>
-                    </div>
-                  </Reveal>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="projects" className="section-pad">
-          <div className="container">
-            <SectionHeading
-              eyebrow="04 — PROJECTS"
-              title="The projects that will define my portfolio."
-              text="Some are build targets rather than completed products. That distinction is intentional: I would rather show an honest roadmap than pretend a project is finished."
-            />
-            <div className="row g-4">
-              {projects.map((project, index) => (
-                <div className={`${project.featured ? "col-lg-6" : "col-lg-6"}`} key={project.title}>
-                  <Reveal delay={index * 70}>
-                    <article className={`project-card ${project.featured ? "featured" : ""}`}>
-                      <div className="project-top">
-                        <span className="project-number">{project.number}</span>
-                        <span className="project-status">{project.status}</span>
-                      </div>
-                      <div className="project-icon"><i className={`bi ${project.icon}`} /></div>
-                      <div className="project-category">{project.category}</div>
-                      <h3>{project.title}</h3>
-                      <p>{project.description}</p>
-                      <div className="project-stack">
-                        {project.stack.map((item) => <span key={item}>{item}</span>)}
-                      </div>
-                      <div className="project-arrow"><i className="bi bi-arrow-up-right" /></div>
-                    </article>
-                  </Reveal>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="journey" className="section-pad section-dark">
-          <div className="container">
-            <SectionHeading
-              eyebrow="05 — JOURNEY"
-              title="The roadmap behind the portfolio."
-              text="The sequence is deliberate: master the frontend, understand how APIs and databases work, then use Python/FastAPI to build a bridge into AI."
-            />
-            <div className="journey">
-              {journey.map((item, index) => (
-                <Reveal key={item.step} delay={index * 50}>
-                  <div className="journey-item">
-                    <div className="journey-step">{item.step}</div>
-                    <div className="journey-line" />
-                    <div className="journey-content">
-                      <span>STAGE {item.step}</span>
-                      <h3>{item.title}</h3>
-                      <p>{item.text}</p>
-                    </div>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section-pad education-section">
-          <div className="container">
-            <div className="education-banner">
-              <div className="education-icon"><i className="bi bi-mortarboard-fill" /></div>
-              <div>
-                <span className="eyebrow">EDUCATION</span>
-                <h2>{profile.degree}</h2>
-                <p>{profile.university} • Pakistan</p>
-              </div>
-              <div className="education-mark">SE</div>
-            </div>
-          </div>
-        </section>
-
-        <section id="contact" className="section-pad section-dark contact-section">
-          <div className="container">
-            <div className="row g-5">
-              <div className="col-lg-5">
-                <SectionHeading
-                  eyebrow="06 — CONTACT"
-                  title="Let's build something meaningful."
-                  text="For collaboration, freelance opportunities, internships or simply a developer-to-developer conversation, you can reach me directly."
-                />
-                <div className="contact-list">
-                  <a href={`mailto:${profile.email}`} className="contact-item">
-                    <span className="contact-icon"><i className="bi bi-envelope" /></span>
-                    <span><small>Email</small>{profile.email}</span>
-                    <i className="bi bi-arrow-up-right" />
-                  </a>
-                  <a href={profile.whatsapp} target="_blank" rel="noreferrer" className="contact-item">
-                    <span className="contact-icon"><i className="bi bi-whatsapp" /></span>
-                    <span><small>WhatsApp / Phone</small>{profile.phoneDisplay}</span>
-                    <i className="bi bi-arrow-up-right" />
-                  </a>
-                  <a href={profile.github} target="_blank" rel="noreferrer" className="contact-item">
-                    <span className="contact-icon"><i className="bi bi-github" /></span>
-                    <span><small>GitHub</small>Tufaianjum12</span>
-                    <i className="bi bi-arrow-up-right" />
-                  </a>
-                  <a href={profile.facebook} target="_blank" rel="noreferrer" className="contact-item">
-                    <span className="contact-icon"><i className="bi bi-facebook" /></span>
-                    <span><small>Facebook</small>Connect with me</span>
-                    <i className="bi bi-arrow-up-right" />
-                  </a>
-                </div>
-              </div>
-
-              <div className="col-lg-7">
-                <Reveal>
-                  <form className="contact-form glass-card" onSubmit={handleSubmit}>
-                    <div className="row g-3">
-                      <div className="col-md-6">
-                        <label>Your name</label>
-                        <input name="name" required placeholder="Enter your name" />
-                      </div>
-                      <div className="col-md-6">
-                        <label>Your email</label>
-                        <input name="email" type="email" required placeholder="you@example.com" />
-                      </div>
-                      <div className="col-12">
-                        <label>Message</label>
-                        <textarea name="message" rows="6" required placeholder="Tell me what you'd like to build..." />
-                      </div>
-                      <div className="col-12 d-flex flex-wrap align-items-center gap-3">
-                        <button className="btn btn-glow btn-lg" type="submit">
-                          Send Message <i className="bi bi-send" />
-                        </button>
-                        {formStatus && <span className="form-status">{formStatus}</span>}
-                      </div>
-                    </div>
-                  </form>
-                </Reveal>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="footer">
-        <div className="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-          <div>
-            <strong>Tufail Anjum</strong>
-            <span> • Full Stack Developer in progress</span>
-          </div>
-          <div className="footer-social"><SocialLinks /></div>
-          <span>© {new Date().getFullYear()} Tufail Anjum</span>
         </div>
-      </footer>
 
-      <button
-        className={`back-top ${showTop ? "show" : ""}`}
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        aria-label="Back to top"
-      >
-        <i className="bi bi-arrow-up" />
-      </button>
+        <div className="hero-visual" aria-label="Developer profile">
+          <div className="visual-glow" />
+          <div className="profile-frame">
+            <img
+              src="/profile.jfif"
+              alt="Portrait of Tufail Anjum"
+              onError={(event) => {
+                event.currentTarget.style.display = "none";
+                event.currentTarget.nextElementSibling.style.display = "grid";
+              }}
+            />
+            <div className="profile-fallback">TA</div>
+          </div>
+          <div className="floating-card floating-card-top">
+            <Icon name="bi-code-slash" />
+            <span>Full-Stack Development</span>
+          </div>
+          <div className="floating-card floating-card-bottom">
+            <span className="mini-dot" />
+            <span>Building & learning</span>
+          </div>
+          <div className="visual-caption">
+            <span>BASED IN</span>
+            <strong>Pakistan</strong>
+          </div>
+        </div>
+      </div>
+      <div className="hero-bottom container">
+        <span>SCROLL TO EXPLORE</span>
+        <span className="scroll-line" />
+      </div>
+    </section>
+  );
+}
+
+function SectionTitle({ number, label, title, description }) {
+  return (
+    <div className="section-title">
+      <p className="eyebrow"><span>{number}</span> / {label}</p>
+      <h2>{title}</h2>
+      {description && <p className="section-description">{description}</p>}
     </div>
   );
 }
 
-export default App;
+function About() {
+  return (
+    <section className="section section-muted" id="about">
+      <div className="container">
+        <SectionTitle
+          number="01"
+          label="ABOUT ME"
+          title="Focused on building software that matters."
+          description="A little about my background, interests and approach to software development."
+        />
+
+        <div className="about-grid">
+          <div className="about-copy">
+            <p>
+              I'm <strong>{profile.name}</strong>, a Software Engineering
+              student at {profile.university}. My work is centered on
+              full-stack application development, from frontend interfaces
+              to backend APIs and databases.
+            </p>
+            <p>
+              I enjoy learning by building real applications, solving
+              engineering problems and improving software through testing,
+              iteration and practical experience.
+            </p>
+            <p>
+              My current focus is strengthening my skills across the
+              React and Python ecosystem while continuing to develop
+              reliable, maintainable applications.
+            </p>
+            <a className="text-link" href={profile.linkedin} target="_blank" rel="noreferrer">
+              Connect on LinkedIn <Icon name="bi-arrow-up-right" />
+            </a>
+          </div>
+
+          <aside className="about-card">
+            <div className="about-card-icon"><Icon name="bi-mortarboard" /></div>
+            <span className="card-label">CURRENTLY STUDYING</span>
+            <h3>{profile.degree}</h3>
+            <p>{profile.university}</p>
+            <div className="about-card-divider" />
+            <span className="card-label">PROFESSIONAL FOCUS</span>
+            <strong>Full-Stack Application Development</strong>
+          </aside>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function TechStack() {
+  return (
+    <section className="section" id="stack">
+      <div className="container">
+        <SectionTitle
+          number="02"
+          label="TECH STACK"
+          title="Tools I use to build."
+          description="The technologies I work with across frontend, backend, databases, infrastructure and testing."
+        />
+
+        <div className="stack-grid">
+          {stackGroups.map((group, index) => (
+            <article className="stack-card" key={group.title}>
+              <div className="stack-card-top">
+                <span className="stack-icon"><Icon name={group.icon} /></span>
+                <span className="stack-index">0{index + 1}</span>
+              </div>
+              <h3>{group.title}</h3>
+              <p>{group.description}</p>
+              <div className="technology-list">
+                {group.technologies.map((technology) => (
+                  <span key={technology}>{technology}</span>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Project() {
+  const desktopScreenshots = [
+    { file: "desktop-02.png", label: "Desktop view 02" },
+    { file: "desktop-03.png", label: "Desktop view 03" },
+    { file: "desktop-04.png", label: "Desktop view 04" },
+  ];
+
+  const mobileScreenshots = [
+    { file: "mobile-01.png", label: "Mobile view 01" },
+    { file: "mobile-02.png", label: "Mobile view 02" },
+    { file: "mobile-03.png", label: "Mobile view 03" },
+    { file: "mobile-04.png", label: "Mobile view 04" },
+  ];
+
+  const screenshotPath = (file) =>
+    `/WipeMovie_Screenshots/${file}`;
+
+  return (
+    <section className="section section-muted" id="project">
+      <div className="container">
+        <SectionTitle
+          number="03"
+          label="FEATURED PROJECT"
+          title="One project. Built with purpose."
+          description="A real application that brings together the technologies and engineering skills I have been developing."
+        />
+
+        <article className="project-card">
+          <div className="project-gallery">
+            <div className="gallery-heading">
+              <div>
+                <span className="gallery-eyebrow">PROJECT PREVIEW</span>
+                <h3>WipeMovie in action</h3>
+              </div>
+              <span className="gallery-live"><span /> Live application</span>
+            </div>
+
+            <a
+              className="desktop-featured"
+              href={screenshotPath("desktop-01.png")}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Open full-size WipeMovie desktop screenshot"
+            >
+              <img
+                src={screenshotPath("desktop-01.png")}
+                alt="WipeMovie desktop interface screenshot"
+                loading="lazy"
+              />
+              <span className="image-open-hint">
+                <Icon name="bi-arrows-fullscreen" /> View full size
+              </span>
+            </a>
+
+            <div className="gallery-label">DESKTOP EXPERIENCE</div>
+
+            <div className="desktop-gallery">
+              {desktopScreenshots.map((screenshot) => (
+                <a
+                  className="desktop-thumbnail"
+                  href={screenshotPath(screenshot.file)}
+                  target="_blank"
+                  rel="noreferrer"
+                  key={screenshot.file}
+                  aria-label={`Open full-size ${screenshot.label}`}
+                >
+                  <img
+                    src={screenshotPath(screenshot.file)}
+                    alt={`WipeMovie ${screenshot.label}`}
+                    loading="lazy"
+                  />
+                </a>
+              ))}
+            </div>
+
+            <div className="gallery-label mobile-gallery-label">
+              MOBILE EXPERIENCE
+            </div>
+
+            <div className="mobile-gallery">
+              {mobileScreenshots.map((screenshot) => (
+                <a
+                  className="mobile-thumbnail"
+                  href={screenshotPath(screenshot.file)}
+                  target="_blank"
+                  rel="noreferrer"
+                  key={screenshot.file}
+                  aria-label={`Open full-size ${screenshot.label}`}
+                >
+                  <img
+                    src={screenshotPath(screenshot.file)}
+                    alt={`WipeMovie ${screenshot.label}`}
+                    loading="lazy"
+                  />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="project-details">
+            <div className="project-meta">
+              <span>01 / PERSONAL PROJECT</span>
+              <span className="live-label"><span /> Live project</span>
+            </div>
+            <h3>{project.name}</h3>
+            <p className="project-category">{project.category}</p>
+            <p className="project-description">{project.description}</p>
+
+            <h4>Key features</h4>
+            <ul className="feature-list">
+              {project.features.map((feature) => (
+                <li key={feature}><Icon name="bi-check2" /> {feature}</li>
+              ))}
+            </ul>
+
+            <h4>Technology</h4>
+            <div className="technology-list project-technologies">
+              {project.technologies.map((technology) => (
+                <span key={technology}>{technology}</span>
+              ))}
+            </div>
+
+            <div className="project-actions">
+              <a className="button button-primary" href={project.liveUrl} target="_blank" rel="noreferrer">
+                Live project <Icon name="bi-arrow-up-right" />
+              </a>
+              <a className="button button-secondary" href={project.showcaseUrl} target="_blank" rel="noreferrer">
+                <Icon name="bi-github" /> GitHub showcase
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <p className="project-note">
+          The public GitHub showcase contains selected project materials.
+          The complete application source code is maintained separately.
+        </p>
+      </div>
+    </section>
+  );
+}
+function Education() {
+  return (
+    <section className="section" id="education">
+      <div className="container">
+        <SectionTitle
+          number="04"
+          label="EDUCATION"
+          title="Learning the foundations."
+          description="My academic background in software engineering."
+        />
+        <div className="education-card">
+          <div className="education-icon"><Icon name="bi-mortarboard" /></div>
+          <div>
+            <span className="card-label">UNDERGRADUATE DEGREE</span>
+            <h3>{education.degree}</h3>
+            <p>{education.institution}</p>
+            <span className="education-location"><Icon name="bi-geo-alt" /> {education.location}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  return (
+    <section className="section contact-section" id="contact">
+      <div className="container contact-inner">
+        <div>
+          <p className="eyebrow">05 / GET IN TOUCH</p>
+          <h2>Have an idea?<br /><span className="accent-text">Let's connect.</span></h2>
+          <p className="contact-description">
+            I'm open to meaningful conversations, collaboration and
+            opportunities to grow as a software developer.
+          </p>
+          <a className="button button-primary" href={`mailto:${profile.email}`}>
+            Get in touch <Icon name="bi-arrow-up-right" />
+          </a>
+        </div>
+        <div className="contact-links">
+          <a href={`mailto:${profile.email}`}>
+            <span><Icon name="bi-envelope" /> Email</span>
+            <strong>{profile.email}</strong>
+            <Icon name="bi-arrow-up-right" />
+          </a>
+          <a href={profile.github} target="_blank" rel="noreferrer">
+            <span><Icon name="bi-github" /> GitHub</span>
+            <strong>Tufaianjum12</strong>
+            <Icon name="bi-arrow-up-right" />
+          </a>
+          <a href={profile.linkedin} target="_blank" rel="noreferrer">
+            <span><Icon name="bi-linkedin" /> LinkedIn</span>
+            <strong>Connect with me</strong>
+            <Icon name="bi-arrow-up-right" />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="container footer-inner">
+        <a className="brand" href="#home">
+          <span className="brand-mark">TA</span>
+          <span>Tufail<span className="brand-dot">.</span></span>
+        </a>
+        <span>Designed & built by {profile.name}</span>
+        <span>© {new Date().getFullYear()} All rights reserved.</span>
+      </div>
+    </footer>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <Header />
+      <main>
+        <Hero />
+        <About />
+        <TechStack />
+        <Project />
+        <Education />
+        <Contact />
+      </main>
+      <Footer />
+    </>
+  );
+}
